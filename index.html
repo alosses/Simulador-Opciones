@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Estrategias USD/CLP - 01/10/2025</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--azul-principal:#005FFF;--verde-ganancia:#59A80F;--rojo-perdida:#F40034;--amarillo-atencion:#F9B316;--fondo-verde:#EBF3E7;--fondo-amarillo:#FDF7E8;--fondo-azul:#E1E9FD;--texto-principal:#333;--texto-secundario:#555;--borde-color:#DDD;--gris-secundario:#6c757d}
+        body{font-family:'Overpass',sans-serif;font-size:12px;margin:0;padding:20px;background-color:#F8F9FA;color:var(--texto-principal);line-height:1.6}
+        .container{max-width:1000px;margin:auto;background-color:#FFF;padding:25px 40px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+        header{text-align:center;border-bottom:2px solid var(--azul-principal);padding-bottom:20px;margin-bottom:30px}
+        header h1{color:var(--azul-principal);margin:0;font-size:2.5em}
+        header p{margin:5px 0 0;color:var(--texto-secundario);font-size:1.2em}
+        h2{color:var(--azul-principal);border-bottom:1px solid var(--borde-color);padding-bottom:10px;margin-top:40px;font-size:1.8em}
+        h3{color:var(--azul-principal);font-size:1.4em}
+        .section{margin-bottom:40px}
+        input,select{padding:8px;border:1px solid var(--borde-color);border-radius:4px;font-family:'Overpass',sans-serif;font-size:1.1em;width:100%;box-sizing:border-box}
+        button{color:white;border:none;padding:9px 18px;border-radius:4px;cursor:pointer;font-family:'Overpass',sans-serif;font-size:1.1em;font-weight:bold;transition:opacity .2s}
+        button:hover{opacity:.9}
+        .global-controls{background-color:var(--fondo-amarillo);padding:15px;border-radius:8px;margin-bottom:30px;border:1px solid #e9d3a7}
+        .global-controls .input-group{max-width:300px}
+        .global-controls label{font-weight:bold;font-size:1.1em}
+        .interactive-controls{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+        #add-strike-btn,#calculate-strategy-btn{background-color:var(--azul-principal)}
+        #clear-matrix-btn{background-color:var(--gris-secundario)}
+        .pricing-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:1em;table-layout:fixed}
+        .pricing-table th,.pricing-table td{border:1px solid var(--borde-color);padding:10px;text-align:center;word-wrap:break-word}
+        .pricing-table th{background-color:#f2f2f2;font-weight:bold}
+        .pricing-table th small{font-weight:normal;color:var(--texto-secundario);font-size:.85em;display:block}
+        .pricing-table td:first-child{font-weight:bold;background-color:#f8f8f8;width:15%}
+        .pricing-table .has-value{background-color:var(--fondo-verde);color:var(--texto-principal);font-weight:bold}
+        #strategy-structurer{border:1px solid var(--borde-color);padding:20px;border-radius:8px}
+        #strategy-inputs-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;align-items:end}
+        #strategy-inputs-container .input-group label{display:block;margin-bottom:5px;font-weight:bold}
+        #strategy-description{font-size:.95em;color:var(--texto-secundario);background-color:var(--fondo-azul);padding:10px;border-radius:4px;margin-top:5px;margin-bottom:15px;min-height:30px;border-left:3px solid var(--azul-principal)}
+        #expiry-date-display{font-style:italic;color:var(--texto-secundario);font-size:.9em;text-align:right;margin:-10px 0 10px 0}
+        #strategy-details-container{margin-bottom:20px;padding:15px;border-radius:8px;background-color:#fdfdfd;border:1px solid #eee}
+        #strategy-details-container h4{margin-top:0;font-size:1.1em;color:var(--texto-principal);border-bottom:1px solid var(--borde-color);padding-bottom:5px}
+        #strategy-details-container ul{padding-left:20px;margin-top:10px}
+        #strategy-result{margin-top:20px;padding:15px;border-radius:5px;background-color:#f8f9fa;display:none}
+        #strategy-result .credit{color:var(--verde-ganancia)}
+        #strategy-result .debit{color:var(--rojo-perdida)}
+        .pnl-simulator{display:flex;gap:20px;align-items:flex-start;margin-top:20px}
+        .pnl-chart{flex:2}
+        .pnl-controls{flex:1;padding-top:20px}
+        .pnl-visor{padding:15px;border-radius:8px;text-align:center;margin-top:20px;transition:background-color .3s}
+        .pnl-visor-label{font-weight:bold;display:block;margin-bottom:5px}
+        .pnl-visor-value{font-size:1.5em;font-weight:bold}
+        .pnl-gain{background-color:var(--fondo-verde);border:1px solid var(--verde-ganancia)}
+        .pnl-loss{background-color:#FDE7EC;border:1px solid var(--rojo-perdida)}
+        .slider{width:100%;cursor:pointer}
+        .disclaimer{font-size:.9em;color:#888;margin-top:40px;padding-top:20px;border-top:1px solid var(--borde-color)}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header><h1>Herramientas Cuantitativas USD/CLP</h1><p>Análisis y Pricing al 01 de Octubre, 2025</p></header>
+        
+        <div class="global-controls">
+            <div class="input-group">
+                <label for="notional-input">Nocional Global (USD)</label>
+                <input type="number" id="notional-input" value="1000000" step="100000">
+            </div>
+        </div>
+
+        <div class="section" id="strategy-structurer">
+            <h2>Estructurador y Simulador de Estrategias</h2>
+            <p>Seleccione una estrategia, complete los parámetros y visualice su perfil de riesgo y retorno.</p>
+            <div class="input-group"><label for="strategy-select">Estrategia</label><select id="strategy-select"><option value="bear-call-spread">Bear Call Spread</option><option value="bullish-tunnel">Túnel Alcista (Collar)</option><option value="risk-reversal">Risk Reversal (Túnel Bajista)</option><option value="short-strangle">Venta de Strangle</option></select><p id="strategy-description"></p><div id="strategy-details-container"></div></div>
+            <div id="strategy-inputs-container">
+                <div class="input-group"><label for="tenor-select">Plazo</label><select id="tenor-select"><option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option><option value="120">120 días</option><option value="180">180 días</option><option value="360">360 días</option></select><p id="expiry-date-display"></p></div>
+                <div class="input-group" id="strike1-group"><label for="strike1-input" id="strike1-label">Strike</label><input type="number" id="strike1-input" value="950" step="5"></div>
+                <div class="input-group" id="strike2-group"><label for="strike2-input" id="strike2-label">Strike 2</label><input type="number" id="strike2-input" value="970" step="5"></div>
+            </div>
+            <button id="calculate-strategy-btn" style="margin-top:10px;">Calcular y Simular</button>
+            <div id="strategy-result"><p><strong>Prima Neta:</strong> <span id="result-premium"></span></p><div class="pnl-simulator" id="strategy-pnl-simulator"><div class="pnl-chart" id="strategy-pnl-chart-container"></div><div class="pnl-controls"></div></div></div>
+        </div>
+
+        <div class="section" id="interactive-pricing-matrix">
+            <h2>Calculadora de Matriz de Primas</h2>
+            <p>Ingrese un strike y agréguelo a la matriz. La tabla se actualiza en tiempo real al cambiar el Nocional Global.</p>
+            <div class="interactive-controls"><input type="number" id="strike-input" placeholder="Ingrese Strike (ej: 980)" step="5"><button id="add-strike-btn">Agregar Strike</button><button id="clear-matrix-btn">Limpiar</button></div>
+            <table class="pricing-table"><thead><tr><th rowspan="2">Strike</th><th colspan="6" id="call-tenor-header">PRIMA POR VENTA DE CALL (en CLP)</th></tr><tr id="call-tenor-labels"></tr></thead><tbody id="call-matrix-body"></tbody></table>
+            <table class="pricing-table" style="margin-top:30px;"><thead><tr><th rowspan="2">Strike</th><th colspan="6" id="put-tenor-header">PRIMA POR VENTA DE PUT (en CLP)</th></tr><tr id="put-tenor-labels"></tr></thead><tbody id="put-matrix-body"></tbody></table>
+        </div>
+        
+        <div class="disclaimer"><p>Este documento ha sido preparado exclusivamente con fines informativos. Los precios y ejemplos se basan en datos de mercado y modelos teóricos a la fecha de este reporte. Los cálculos son teóricos y no incluyen costos de transacción ni otros gastos.</p></div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    // --- DATOS DE MERCADO (INPUTS) ---
+    // Spot y fecha de operación
+    const S0=959.85,TODAY=new Date('2025-10-01T12:00:00Z');
+    // Feriados para cálculos de calendario
+    const holidays={NYC:['2025-10-13','2025-11-11','2025-11-27','2025-12-25','2026-01-01','2026-01-19','2026-02-16','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-11','2026-11-26','2026-12-25'],CLT:['2025-10-10','2025-10-31','2025-12-08','2025-12-25','2026-01-01','2026-04-03','2026-05-01','2026-05-21','2026-06-29','2026-07-16','2026-08-15','2026-09-18','2026-10-12','2026-10-31','2026-12-08','2026-12-25']};
+    // Curva Forward (Mid) de FRD
+    const forwardCurve={30:959.67,60:959.94,90:960.18,120:960.35,180:960.70,360:966.17};
+    // Superficie de Volatilidad (Mid) de OVDV. 120d interpolado linealmente entre 90d y 180d.
+    const volComponents={30:{atm:11.11,rr25:1.379,bf25:0.314,rr15:2.185,bf15:0.693},60:{atm:12.24,rr25:1.225,bf25:0.282,rr15:2.029,bf15:0.666},90:{atm:12.63,rr25:1.307,bf25:0.334,rr15:2.082,bf15:0.728},120:{atm:12.653,rr25:1.355,bf25:0.32,rr15:2.108,bf15:0.734},180:{atm:12.7,rr25:1.452,bf25:0.292,rr15:2.161,bf15:0.748},360:{atm:12.87,rr25:1.553,bf25:0.31,rr15:2.618,bf15:0.778}};
+    
+    // --- LÓGICA DE CALENDARIO ---
+    function toYMD(d){return d.toISOString().slice(0,10)}
+    function isBusinessDay(d){const day=d.getDay(),ymd=toYMD(d);return day!==0&&day!==6&&!holidays.NYC.includes(ymd)&&!holidays.CLT.includes(ymd)}
+    function addBusinessDays(d,n){let dt=new Date(d);let c=0;while(c<n){dt.setDate(dt.getDate()+1);if(isBusinessDay(dt))c++}return dt}
+    function getExpiryInfo(days){let expiry=new Date(TODAY);expiry.setDate(expiry.getDate()+days);const originalMonth=expiry.getMonth();let tempExpiry=new Date(expiry);while(!isBusinessDay(tempExpiry)){tempExpiry.setDate(tempExpiry.getDate()+1)}if(tempExpiry.getMonth()!==originalMonth){while(!isBusinessDay(expiry)){expiry.setDate(expiry.getDate()-1)}}else{expiry=tempExpiry}const delivery=addBusinessDays(expiry,2);const actualDays=Math.round((expiry-TODAY)/(1e3*60*60*24));return{expiryDate:expiry,deliveryDate:delivery,actualDays:actualDays}}
+    const tenors=[30,60,90,120,180,360],tenorInfo={};
+    tenors.forEach(d=>{tenorInfo[d]=getExpiryInfo(d)});
+    
+    // --- MOTOR DE PRICING (GARMAN-KOHLHAGEN) Y VOLATILIDAD ---
+    function CND(x){let a1=0.31938153,a2=-0.356563782,a3=1.781477937,a4=-1.821255978,a5=1.330274429,l=Math.abs(x),k=1/(1+0.2316419*l),p=1-1/Math.sqrt(2*Math.PI)*Math.exp(-l*l/2)*(a1*k+a2*k*k+a3*k**3+a4*k**4+a5*k**5);return x<0?1-p:p}
+    function invCND(p){if(p<=0)p=1e-6;if(p>=1)p=1-1e-6;if(p<0.5)return-invCND(1-p);let a1=-39.69683,a2=220.9461,a3=-275.9285,a4=138.35775,a5=-30.664798,a6=2.506628,b1=-54.476099,b2=161.58584,b3=-155.69898,b4=66.80131,b5=-13.280682,q=p-0.5,r=q*q;return(((((a1*r+a2)*r+a3)*r+a4)*r+a5)*r+a6)*q/(((((b1*r+b2)*r+b3)*r+b4)*r+b5)*r+1)}
+    function calculateOptionPrice(K,T_days,F,vol,type){const T=T_days/365,v=vol/100;if(T<=0||v<=0)return 0;const d1=(Math.log(F/K)+(v*v/2)*T)/(v*Math.sqrt(T)),d2=d1-v*Math.sqrt(T);const r_d = Math.log(F/S0)/T; return Math.exp(-r_d*T)*(type==='call'?F*CND(d1)-K*CND(d2):K*CND(-d2)-F*CND(-d1))}
+    const volSurfaceByDelta={};for(const tenor in volComponents){const{atm,rr25,bf25,rr15,bf15}=volComponents[tenor];if(!rr15){volSurfaceByDelta[tenor]=[{d:25,v:atm-0.5*rr25+bf25},{d:50,v:atm},{d:75,v:atm+0.5*rr25+bf25}];continue}volSurfaceByDelta[tenor]=[{d:15,v:atm-0.5*rr15+bf15},{d:25,v:atm-0.5*rr25+bf25},{d:50,v:atm},{d:75,v:atm+0.5*rr25+bf25},{d:85,v:atm+0.5*rr15+bf15}]}
+    const volSurfaceByStrike={};for(const T_key in volSurfaceByDelta){const T_days=tenorInfo[T_key]?.actualDays;const F=forwardCurve[T_key];if(!F||!T_days)continue;volSurfaceByStrike[T_key]=volSurfaceByDelta[T_key].map(p=>{const v=p.v/100,d=p.d/100,T=T_days/365,K=F*Math.exp(-invCND(d)*v*Math.sqrt(T)+.5*v*v*T);return{k:K,v:p.v}}).sort((a,b)=>a.k-b.k)}
+    function getInterpolatedVol(K,tenorKey){const s=volSurfaceByStrike[tenorKey];if(!s)return null;if(K<=s[0].k)return s[0].v;if(K>=s[s.length-1].k)return s[s.length-1].v;let p1=null,p2=null;for(let i=0;i<s.length-1;i++){if(K>=s[i].k&&K<=s[i+1].k){p1=s[i];p2=s[i+1];break}}if(!p1||!p2)return null;return p1.v+(K-p1.k)/(p2.k-p1.k)*(p2.v-p1.v)}
+    
+    // --- LÓGICA DE SIMULADOR DE P&L (GRÁFICO SVG) ---
+    function formatCLP(value,decimals=0){return new Intl.NumberFormat('es-CL',{minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(value)}
+    function createPnlSimulator(config){const{chartContainer,controlsContainer,sliderId,spotValueId,pnlValueId,visorId,spotStart,pnlCalc,markers,minPnl,maxPnl}=config;controlsContainer.innerHTML=`<label for="${sliderId}">Simulador de Spot al Vencimiento:</label><input type="range" class="slider" id="${sliderId}" min="${Math.floor(spotStart-100)}" max="${Math.ceil(spotStart+100)}" value="${spotStart}"><div class="pnl-visor" id="${visorId}"><div><span class="pnl-visor-label">Spot Simulado</span><span class="pnl-visor-value" id="${spotValueId}"></span></div><div style="margin-top:10px;"><span class="pnl-visor-label">Ganancia/Pérdida (P&L)</span><span class="pnl-visor-value" id="${pnlValueId}"></span></div></div>`;const slider=document.getElementById(sliderId),spotValueEl=document.getElementById(spotValueId),pnlValueEl=document.getElementById(pnlValueId),visorEl=document.getElementById(visorId),margin={top:20,right:20,bottom:70,left:70},width=chartContainer.clientWidth-margin.left-margin.right,height=330-margin.top-margin.bottom,spotMin=parseFloat(slider.min),spotMax=parseFloat(slider.max),pnlAbsMax=Math.max(Math.abs(minPnl),Math.abs(maxPnl)),pnlRange={min:-pnlAbsMax*1.2,max:pnlAbsMax*1.2};const xScale=s=>margin.left+(s-spotMin)/(spotMax-spotMin)*width,yScale=p=>margin.top+height-(p-pnlRange.min)/(pnlRange.max-pnlRange.min)*height;let pathPoints=[];for(let s=spotMin;s<=spotMax;s+=1){pathPoints.push({x:xScale(s),y:yScale(pnlCalc(s))})}const line=pathPoints.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' L ');const y_levels=[margin.top+height+15,margin.top+height+45,margin.top+height+15,margin.top+height+45],markerSvg=markers.sort((a,b)=>a.val-b.val).map((item,index)=>{const xPos=xScale(item.val),y_base=y_levels[index%y_levels.length];if(xPos<margin.left||xPos>width+margin.left)return'';return`<line x1="${xPos}" y1="${margin.top}" x2="${xPos}" y2="${y_base-5}" stroke-dasharray="4 2" stroke="#555"/><text x="${xPos}" y="${y_base}" font-size="12" text-anchor="middle" fill="#333">${item.label}</text><text x="${xPos}" y="${y_base+15}" font-size="12" text-anchor="middle" font-weight="bold" fill="#005FFF">${formatCLP(item.val,2)}</text>`}).join('');let yAxisLabels='';for(let i=0;i<=5;i++){const p=pnlRange.min+i*(pnlRange.max-pnlRange.min)/5;yAxisLabels+=`<text x="${margin.left-8}" y="${yScale(p)}" text-anchor="end" alignment-baseline="middle" font-size="12" fill="#555">${(p/1e6).toFixed(1)}M</text><line x1="${margin.left}" y1="${yScale(p)}" x2="${margin.left+width}" y2="${yScale(p)}" stroke="#EEE"/>`}const clipId=`clip-${sliderId}`;chartContainer.innerHTML=`<svg width="100%" height="330" style="font-family:inherit;overflow:visible;"><defs><clipPath id="${clipId}"><rect x="${margin.left}" y="${margin.top}" width="${width}" height="${height}"></rect></clipPath></defs><line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top+height}" stroke="#CCC"/><line x1="${margin.left}" y1="${yScale(0)}" x2="${margin.left+width}" y2="${yScale(0)}" stroke="#333" stroke-width="1.5"/><text transform="rotate(-90)" x="-${margin.top+height/2}" y="0" text-anchor="middle" font-size="12">P&L (CLP)</text><text x="${margin.left+width/2}" y="${margin.top+height+65}" text-anchor="middle" font-size="12">Spot USD/CLP al Vencimiento</text>${yAxisLabels}${markerSvg}<path d="M ${line}" fill="none" stroke="#005FFF" stroke-width="2.5" clip-path="url(#${clipId})"/><circle id="pnl-circle-${sliderId}" r="6" fill="#F9B316" stroke="white" stroke-width="2" clip-path="url(#${clipId})"/></svg>`;const circle=document.getElementById(`pnl-circle-${sliderId}`);function update(spot){const pnl=pnlCalc(spot);spotValueEl.textContent=formatCLP(spot,2);pnlValueEl.textContent=formatCLP(pnl);visorEl.className='pnl-visor';if(pnl>0)visorEl.classList.add('pnl-gain');else if(pnl<0)visorEl.classList.add('pnl-loss');circle.setAttribute('cx',xScale(spot));circle.setAttribute('cy',yScale(pnl))}slider.addEventListener('input',e=>update(parseFloat(e.target.value)));update(spotStart)}
+    
+    // --- LÓGICA DE UI Y ESTRATEGIAS ---
+    const notionalInput=document.getElementById('notional-input'),strategySelect=document.getElementById('strategy-select'),tenorSelect=document.getElementById('tenor-select'),expiryDateDisplay=document.getElementById('expiry-date-display'),strike1Input=document.getElementById('strike1-input'),strike2Input=document.getElementById('strike2-input'),strike1Label=document.getElementById('strike1-label'),strike2Label=document.getElementById('strike2-label'),calculateBtn=document.getElementById('calculate-strategy-btn'),resultDiv=document.getElementById('strategy-result'),resultPremium=document.getElementById('result-premium'),strategyDescription=document.getElementById('strategy-description'),strategyDetailsContainer=document.getElementById('strategy-details-container');
+    const strategies={'bear-call-spread':{name:'Bear Call Spread',desc:'Visión bajista/lateral con riesgo limitado. Gana si el precio al vencer está por debajo del strike vendido (K1).',detailsHTML:`<h4>Concepto</h4><p>Estrategia de crédito vertical con riesgo y beneficio definidos, ideal para un mercado bajista, lateral o ligeramente alcista.</p><h4>Cómo se Arma</h4><ul><li><strong>Venta</strong> de 1 Opción <strong>Call</strong> con un strike bajo (K1).</li><li><strong>Compra</strong> de 1 Opción <strong>Call</strong> con un strike más alto (K2).</li></ul>`,legs:[{t:'call',d:'sell',s:'strike1',l:'Strike Vendido (K1)'},{t:'call',d:'buy',s:'strike2',l:'Strike Comprado (K2)'}]},'bullish-tunnel':{name:'Túnel Alcista',desc:'Visión alcista con riesgo definido. Participa del alza del activo, con pérdida y ganancia máximas acotadas.',detailsHTML:`<h4>Concepto</h4><p>Estrategia sintética que replica un perfil de "long stock" (compra del activo) con riesgo acotado, usualmente con bajo o nulo costo.</p><h4>Funcionamiento Técnico</h4><p>Se financia la compra de una opción Call OTM (potencial de alza) con la venta de una opción Put OTM (ingreso por prima). El P&L se mueve con el subyacente dentro del "túnel" de strikes (Delta positivo).</p><h4>Estructura</h4><ul><li><strong>Venta</strong> de 1 Put (K1)</li><li><strong>Compra</strong> de 1 Call (K2)</li></ul>`,legs:[{t:'put',d:'sell',s:'strike1',l:'Strike Put (K1)'},{t:'call',d:'buy',s:'strike2',l:'Strike Call (K2)'}]},'risk-reversal':{name:'Túnel Bajista',desc:'Visión bajista con riesgo definido. Se beneficia de una caída en el precio del activo, con resultados acotados.',detailsHTML:`<h4>Concepto</h4><p>Estrategia sintética que replica un perfil de "short stock" (venta del activo) con riesgo acotado, usualmente con bajo o nulo costo.</p><h4>Funcionamiento Técnico</h4><p>Se financia la compra de un Put OTM (se beneficia de las caídas) con la venta de un Call OTM. El P&L es negativo dentro del túnel (Delta negativo), ganando a medida que el precio del subyacente cae.</p><h4>Estructura</h4><ul><li><strong>Compra</strong> de 1 Put (K1)</li><li><strong>Venta</strong> de 1 Call (K2)</li></ul>`,legs:[{t:'put',d:'buy',s:'strike1',l:'Strike Put (K1)'},{t:'call',d:'sell',s:'strike2',l:'Strike Call (K2)'}]},'short-strangle':{name:'Venta de Strangle',desc:'Visión de baja volatilidad. Gana si el activo se mantiene dentro de un rango. Riesgo ilimitado si el precio se mueve bruscamente.',detailsHTML:`<h4>Concepto</h4><p>Estrategia de crédito, neutral a la dirección, que se beneficia de la estabilidad del mercado y la caída de la volatilidad implícita.</p><h4>Funcionamiento Técnico</h4><p>Se venden un Call OTM y un Put OTM, ingresando una prima total. La ganancia máxima es este crédito si el precio expira entre ambos strikes. La estrategia tiene un Theta positivo alto y un Vega negativo, pero su principal desventaja es el <strong>riesgo ilimitado</strong>.</p><h4>Estructura</h4><ul><li><strong>Venta</strong> de 1 Opción <strong>Call OTM</strong>.</li><li><strong>Venta</strong> de 1 Opción <strong>Put OTM</strong>.</li></ul>`,legs:[{t:'put',d:'sell',s:'strike1',l:'Strike Put OTM (K1)'},{t:'call',d:'sell',s:'strike2',l:'Strike Call OTM (K2)'}]}};
+    function updateUI(){const s=strategies[strategySelect.value];strike1Label.textContent=s.legs[0].l;strike2Label.textContent=s.legs[1].l;strategyDescription.textContent=s.desc;strategyDetailsContainer.innerHTML=s.detailsHTML;const tenorKey=tenorSelect.value,info=tenorInfo[tenorKey],df=d=>d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});expiryDateDisplay.innerHTML=`<strong>Vencimiento:</strong> ${df(info.expiryDate)} (${info.actualDays} días)<br><strong>Entrega:</strong> ${df(info.deliveryDate)}`}
+    strategySelect.addEventListener('change',updateUI);tenorSelect.addEventListener('change',updateUI);
+    calculateBtn.addEventListener('click',()=>{const k=strategySelect.value,T_key=tenorSelect.value,T_days=tenorInfo[T_key].actualDays,k1=parseFloat(strike1Input.value),k2=parseFloat(strike2Input.value),notionalValue=parseFloat(notionalInput.value)||1e6;let n=0;strategies[k].legs.forEach(l=>{const s=l.s==='strike1'?k1:k2,F=forwardCurve[T_key],v=getInterpolatedVol(s,T_key);if(v===null)return;let p=calculateOptionPrice(s,T_days,F,v,l.t);n+=l.d==='sell'?p:-p});const t=n*notionalValue;resultPremium.className=t>=0?'credit':'debit';resultPremium.textContent=`${formatCLP(t)} (${t>=0?'Crédito':'Débito'})`;resultDiv.style.display='block';let c={spotStart:S0};switch(k){case'bear-call-spread':c.maxPnl=t;c.minPnl=-((k2-k1)*notionalValue-t);c.markers=[{val:k1,label:'Strike Vendido'},{val:k2,label:'Strike Comprado'},{val:k1+n,label:'Break-Even'}];c.pnlCalc=s=>{if(s<=k1)return t;if(s>k1&&s<=k2)return t-(s-k1)*notionalValue;return c.minPnl};break;case'bullish-tunnel':c.minPnl=(k1-s_final+n)*notionalValue;c.maxPnl=(k2-s_final+n)*notionalValue;const be_bullish = k1 - n; c.markers=[{val:k1,label:'Strike Put'},{val:k2,label:'Strike Call'},{val:be_bullish,label:'Break-Even'}];c.pnlCalc=s=>{if(s<=k1)return (k1-s+s-k1)*notionalValue;if(s>k1&&s<k2)return(s-be_bullish)*notionalValue-(s-k1)*notionalValue;return(k2-be_bullish)*notionalValue-(k2-k1)*notionalValue;};break;case'risk-reversal':c.maxPnl=(S0-k1+n)*notionalValue;c.minPnl=(S0-k2+n)*notionalValue;const be_risk_rev = k2 + n; c.markers=[{val:k1,label:'Strike Put'},{val:k2,label:'Strike Call'},{val:be_risk_rev,label:'Break-Even'}];c.pnlCalc=s=>{if(s>=k2)return (k2-s)*notionalValue+t;if(s>k1&&s<k2)return t;return (k1-s)*notionalValue+t;};break;case'short-strangle':c.maxPnl=t;c.minPnl=-Math.max((k2-S0)*notionalValue,(S0-k1)*notionalValue);c.markers=[{val:k1,label:'Strike Put'},{val:k2,label:'Strike Call'},{val:k1-n,label:'B-E Inferior'},{val:k2+n,label:'B-E Superior'}];c.pnlCalc=s=>{if(s>=k1&&s<=k2)return t;if(s<k1)return t-(k1-s)*notionalValue;return t-(s-k2)*notionalValue};break}createPnlSimulator({chartContainer:document.getElementById('strategy-pnl-chart-container'),controlsContainer:document.getElementById('strategy-pnl-simulator').querySelector('.pnl-controls'),sliderId:'strategy-spot-slider',spotValueId:'strategy-spot-value',pnlValueId:'strategy-pnl-value',visorId:'strategy-pnl-visor',...c})});
+    
+    // --- LÓGICA DE MATRIZ DE PRIMAS ---
+    const strikeInput=document.getElementById('strike-input'),addStrikeBtn=document.getElementById('add-strike-btn'),clearMatrixBtn=document.getElementById('clear-matrix-btn'),callMatrixBody=document.getElementById('call-matrix-body'),putMatrixBody=document.getElementById('put-matrix-body'),callTenorLabels=document.getElementById('call-tenor-labels'),putTenorLabels=document.getElementById('put-tenor-labels');
+    let addedStrikes=[980,970,960,950,940];
+    function renderMatrixHeaders(){let headerHTML='';tenors.forEach(d=>{const info=tenorInfo[d];headerHTML+=`<th>${d}d<small>${info.expiryDate.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'2-digit'})} (${info.actualDays}d)</small></th>`});callTenorLabels.innerHTML=headerHTML;putTenorLabels.innerHTML=headerHTML;}
+    function renderMatrixBody(){callMatrixBody.innerHTML='';putMatrixBody.innerHTML='';const notionalValue=parseFloat(notionalInput.value)||1e6;[...addedStrikes].sort((a,b)=>b-a).forEach(s=>addStrikeToMatrixRow(s,notionalValue))}
+    function addStrikeToMatrixRow(s,notionalValue){if(isNaN(s)||s<=0)return;const cR=document.createElement('tr'),pR=document.createElement('tr');cR.innerHTML=`<td><strong>${s.toFixed(0)}</strong></td>`;pR.innerHTML=`<td><strong>${s.toFixed(0)}</strong></td>`;tenors.forEach(T_key=>{const T_days=tenorInfo[T_key].actualDays,F=forwardCurve[T_key],v=getInterpolatedVol(s,T_key);if(v!==null){const cP=Math.round(calculateOptionPrice(s,T_days,F,v,'call')*notionalValue),pP=Math.round(calculateOptionPrice(s,T_days,F,v,'put')*notionalValue);cR.innerHTML+=`<td class="${cP>1000?'has-value':''}">${formatCLP(cP)}</td>`;pR.innerHTML+=`<td class="${pP>1000?'has-value':''}">${formatCLP(pP)}</td>`}else{cR.innerHTML+=`<td>-</td>`;pR.innerHTML+=`<td>-</td>`}});callMatrixBody.appendChild(cR);putMatrixBody.appendChild(pR)}
+    addStrikeBtn.addEventListener('click',()=>{const strike=parseFloat(strikeInput.value);if(isNaN(strike)||strike<=0)return;if(addedStrikes.includes(strike)){strikeInput.value='';return}addedStrikes.push(strike);renderMatrixBody();strikeInput.value=''});
+    strikeInput.addEventListener('keydown',(e)=>{if(e.key==='Enter'){const strike=parseFloat(strikeInput.value);if(!isNaN(strike)&&!addedStrikes.includes(strike)){addedStrikes.push(strike);renderMatrixBody()}strikeInput.value=''}});
+    clearMatrixBtn.addEventListener('click',()=>{addedStrikes=[];renderMatrixBody()});
+    notionalInput.addEventListener('input',renderMatrixBody);
+    
+    // --- INICIALIZACIÓN DE LA APLICACIÓN ---
+    updateUI();renderMatrixHeaders();renderMatrixBody();
+});
+</script>
+</body>
+</html>
